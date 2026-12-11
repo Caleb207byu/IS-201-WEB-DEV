@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111923">
+    <title>Hoop There It Is! | Basketball Bounce</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #111923;
+            --panel: #1b2733;
+            --panel-light: #243340;
+            --text: #f7f3eb;
+            --muted: #a7b3bd;
+            --orange: #ff7a30;
+            --orange-light: #ffb04a;
+            --line: rgba(255, 255, 255, 0.1);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 50% -20%, rgba(70, 99, 121, 0.3), transparent 58%),
+                var(--page);
+            color: var(--text);
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .app-shell {
+            width: min(1120px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 22px 0 34px;
+        }
+
+        .topbar,
+        .brand,
+        .scoreboard,
+        .control-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .topbar {
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            gap: 10px;
+            font-size: 0.82rem;
+            font-weight: 850;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border: 1px solid rgba(255, 122, 48, 0.45);
+            border-radius: 11px;
+            background: rgba(255, 122, 48, 0.12);
+            color: var(--orange-light);
+            font-size: 1.15rem;
+        }
+
+        .top-note {
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 650;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        .intro {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 30px;
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--orange-light);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.17em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 0;
+            font-size: clamp(2.1rem, 5vw, 3.75rem);
+            font-weight: 850;
+            letter-spacing: -0.065em;
+            line-height: 0.98;
+        }
+
+        h1 span {
+            color: var(--orange);
+        }
+
+        .intro-copy {
+            max-width: 370px;
+            margin-bottom: 3px;
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        .game-card {
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(33, 48, 61, 0.96), rgba(22, 32, 43, 0.96));
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+        }
+
+        .scoreboard {
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .score-tile {
+            display: flex;
+            min-width: 118px;
+            min-height: 67px;
+            flex-direction: column;
+            justify-content: center;
+            padding: 9px 16px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(9, 15, 21, 0.34);
+        }
+
+        .score-tile span:first-child {
+            color: var(--muted);
+            font-size: 0.64rem;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            margin-top: 1px;
+            font-size: 1.5rem;
+            font-weight: 850;
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score-tile.streak-tile {
+            min-width: 154px;
+        }
+
+        .streak-value {
+            color: var(--orange-light);
+            font-size: 1.05rem;
+        }
+
+        .scoreboard-spacer {
+            flex: 1;
+        }
+
+        .fire-badge {
+            display: none;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 13px;
+            border: 1px solid rgba(255, 122, 48, 0.45);
+            border-radius: 999px;
+            background: rgba(255, 122, 48, 0.13);
+            color: #ffd1a0;
+            font-size: 0.69rem;
+            font-weight: 850;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            animation: fire-pulse 0.8s ease-in-out infinite alternate;
+        }
+
+        .fire-badge.active {
+            display: inline-flex;
+        }
+
+        .fire-icon {
+            font-size: 1rem;
+        }
+
+        .arena {
+            position: relative;
+            height: clamp(340px, 56vh, 590px);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 17px;
+            background: #14202a;
+            isolation: isolate;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .arena-message {
+            position: absolute;
+            top: 17px;
+            left: 50%;
+            max-width: calc(100% - 28px);
+            padding: 9px 15px;
+            transform: translateX(-50%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            background: rgba(10, 16, 22, 0.72);
+            color: #f7f3eb;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-align: center;
+            text-transform: uppercase;
+            white-space: nowrap;
+            pointer-events: none;
+            backdrop-filter: blur(8px);
+        }
+
+        .arena-message.fire-message {
+            border-color: rgba(255, 122, 48, 0.65);
+            color: #ffd1a0;
+        }
+
+        .control-row {
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 3px 1px;
+        }
+
+        .control-copy {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .control-copy strong {
+            color: var(--text);
+        }
+
+        .shoot-button {
+            display: inline-flex;
+            min-width: 190px;
+            min-height: 54px;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ff9145, #f46624);
+            box-shadow: 0 8px 26px rgba(244, 102, 36, 0.24);
+            color: #1b1714;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: transform 120ms ease, filter 120ms ease;
+        }
+
+        .shoot-button:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .shoot-button:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        .shoot-button:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .keycap {
+            display: inline-grid;
+            min-width: 28px;
+            height: 27px;
+            place-items: center;
+            padding: 0 6px;
+            border: 1px solid rgba(27, 23, 20, 0.32);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.25);
+            font-size: 0.68rem;
+        }
+
+        .rules {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .rule {
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(11, 17, 23, 0.25);
+        }
+
+        .rule-title {
+            margin-bottom: 5px;
+            color: var(--orange-light);
+            font-size: 0.7rem;
+            font-weight: 850;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .rule p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 0.78rem;
+            line-height: 1.45;
+        }
+
+        .storage-note {
+            min-height: 1.2em;
+            margin: 13px 3px 0;
+            color: var(--muted);
+            font-size: 0.72rem;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @keyframes fire-pulse {
+            from { box-shadow: 0 0 0 rgba(255, 122, 48, 0); }
+            to { box-shadow: 0 0 18px rgba(255, 122, 48, 0.22); }
+        }
+
+        @media (max-width: 680px) {
+            .app-shell {
+                width: min(100% - 22px, 560px);
+                padding-top: 14px;
+            }
+
+            .topbar {
+                margin-bottom: 24px;
+            }
+
+            .top-note {
+                font-size: 0.62rem;
+            }
+
+            .intro {
+                align-items: start;
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 17px;
+            }
+
+            .intro-copy {
+                max-width: 440px;
+                margin: 0;
+                font-size: 0.86rem;
+            }
+
+            .game-card {
+                padding: 10px;
+                border-radius: 19px;
+            }
+
+            .scoreboard {
+                gap: 7px;
+                margin-bottom: 9px;
+            }
+
+            .score-tile {
+                min-width: 82px;
+                min-height: 58px;
+                padding: 7px 10px;
+                border-radius: 11px;
+            }
+
+            .score-tile span:first-child {
+                font-size: 0.56rem;
+            }
+
+            .score-value {
+                font-size: 1.28rem;
+            }
+
+            .score-tile.streak-tile {
+                min-width: 110px;
+            }
+
+            .streak-value {
+                font-size: 0.87rem;
+            }
+
+            .fire-badge {
+                gap: 4px;
+                padding: 7px 8px;
+                font-size: 0.56rem;
+            }
+
+            .arena {
+                height: clamp(310px, 48vh, 480px);
+                border-radius: 13px;
+            }
+
+            .arena-message {
+                top: 12px;
+                font-size: 0.61rem;
+            }
+
+            .control-row {
+                align-items: stretch;
+                flex-direction: column-reverse;
+                gap: 10px;
+                padding-top: 11px;
+            }
+
+            .shoot-button {
+                width: 100%;
+                min-height: 50px;
+            }
+
+            .control-copy {
+                text-align: center;
+                font-size: 0.76rem;
+            }
+
+            .rules {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin-top: 11px;
+            }
+
+            .rule {
+                padding: 11px 13px;
+            }
+
+            .rule p {
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">●</span>
+                <span>Courtside Arcade</span>
+            </div>
+            <span class="top-note">One ball. One hoop. Endless chances.</span>
+        </header>
+
+        <section class="intro" aria-labelledby="game-title">
+            <div>
+                <p class="eyebrow">A tiny basketball challenge</p>
+                <h1 id="game-title">Hoop there <span>it is.</span></h1>
+            </div>
+            <p class="intro-copy">Tap the ball into the hoop. Time your bounces, find the clean swish, and see how long you can keep a hot streak alive.</p>
+        </section>
+
+        <section class="game-card" aria-label="Basketball bounce game">
+            <div class="scoreboard" aria-label="Game scores">
+                <div class="score-tile">
+                    <span>Score</span>
+                    <span class="score-value" id="scoreValue">0</span>
+                </div>
+                <div class="score-tile">
+                    <span>Best</span>
+                    <span class="score-value" id="bestValue">0</span>
+                </div>
+                <div class="score-tile streak-tile">
+                    <span>Swish streak</span>
+                    <span class="score-value streak-value" id="streakValue">0 / 3</span>
+                </div>
+                <span class="scoreboard-spacer"></span>
+                <span class="fire-badge" id="fireBadge" aria-live="polite">
+                    <span class="fire-icon" aria-hidden="true">🔥</span> On fire
+                </span>
+            </div>
+
+            <div class="arena" id="arena">
+                <canvas id="gameCanvas" role="img" aria-label="Basketball court. The ball starts at the lower left and the hoop is on the right."></canvas>
+                <div class="arena-message" id="arenaMessage" aria-live="polite">Press space to start</div>
+            </div>
+
+            <div class="control-row">
+                <p class="control-copy"><strong>Every make launches a new ball.</strong> Press space to bounce it again.</p>
+                <button class="shoot-button" id="shootButton" type="button">
+                    <span id="buttonText">Start shot</span>
+                    <span class="keycap" aria-hidden="true">SPACE</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="rules" aria-label="Scoring rules">
+            <article class="rule">
+                <h2 class="rule-title">Make it count</h2>
+                <p>A regular basket or backboard bank earns 1 point. A clean swish earns 3.</p>
+            </article>
+            <article class="rule">
+                <h2 class="rule-title">Catch fire</h2>
+                <p>Three swishes in a row light the hoop. Each swish after that scores 5 × your streak.</p>
+            </article>
+            <article class="rule">
+                <h2 class="rule-title">Keep your record</h2>
+                <p>A miss is called after the ball reaches the backboard and falls. Your best score is saved in this browser.</p>
+            </article>
+        </section>
+
+        <p class="storage-note" id="storageNote">High score is saved on this device.</p>
+        <p class="sr-only" id="gameAnnouncement" aria-live="polite"></p>
+    </main>
+
+    <script>
+        (() => {
+            const HIGH_SCORE_KEY = 'courtside-arcade-high-score';
+            const FLIGHT_SECONDS = 2.4;
+            const GRAVITY_SCALE = 1.7;
+            const BOUNCE_SCALE = 0.7;
+            const SWISH_POINTS = 3;
+            const FIRE_START_STREAK = 3;
+            const FIRE_POINTS_PER_STREAK = 5;
+
+            const arena = document.getElementById('arena');
+            const canvas = document.getElementById('gameCanvas');
+            const context = canvas.getContext('2d');
+            const scoreValue = document.getElementById('scoreValue');
+            const bestValue = document.getElementById('bestValue');
+            const streakValue = document.getElementById('streakValue');
+            const fireBadge = document.getElementById('fireBadge');
+            const arenaMessage = document.getElementById('arenaMessage');
+            const buttonText = document.getElementById('buttonText');
+            const shootButton = document.getElementById('shootButton');
+            const storageNote = document.getElementById('storageNote');
+            const gameAnnouncement = document.getElementById('gameAnnouncement');
+
+            let width = 0;
+            let height = 0;
+            let pixelRatio = 1;
+            let floorY = 0;
+            let hoopX = 0;
+            let hoopY = 0;
+            let ballRadius = 18;
+            let score = 0;
+            let bestScore = 0;
+            let swishStreak = 0;
+            let phase = 'ready';
+            let phaseEndsAt = 0;
+            let lastFrameAt = 0;
+            let storageAvailable = true;
+            let hasReachedBackboard = false;
+            let hasHitBackboard = false;
+            let ball = { x: 0, y: 0, vx: 0, vy: 0 };
+
+            function loadBestScore() {
+                try {
+                    const saved = Number.parseInt(localStorage.getItem(HIGH_SCORE_KEY), 10);
+                    return Number.isFinite(saved) && saved > 0 ? saved : 0;
+                } catch (error) {
+                    storageAvailable = false;
+                    storageNote.textContent = 'High-score saving is unavailable in this browser.';
+                    console.warn('Could not read the saved high score.', error);
+                    return 0;
+                }
+            }
+
+            function saveBestScore() {
+                try {
+                    localStorage.setItem(HIGH_SCORE_KEY, String(bestScore));
+                    return true;
+                } catch (error) {
+                    storageAvailable = false;
+                    storageNote.textContent = 'This browser could not save your new high score.';
+                    console.error('Could not save the high score.', error);
+                    return false;
+                }
+            }
+
+            bestScore = loadBestScore();
+            bestValue.textContent = String(bestScore);
+
+            function currentGeometry() {
+                return {
+                    hoopX: width * 0.76,
+                    hoopY: height * 0.27,
+                    floorY: height * 0.88,
+                    radius: Math.max(14, Math.min(21, width * 0.022))
+                };
+            }
+
+            function placeBallAtStart() {
+                const geometry = currentGeometry();
+                ballRadius = geometry.radius;
+                ball = {
+                    x: Math.max(ballRadius + 14, width * 0.1),
+                    y: geometry.floorY - ballRadius,
+                    vx: 0,
+                    vy: 0
+                };
+            }
+
+            function resizeCanvas() {
+                const bounds = arena.getBoundingClientRect();
+                if (!bounds.width || !bounds.height) return;
+
+                const oldWidth = width;
+                const oldHeight = height;
+                width = bounds.width;
+                height = bounds.height;
+                pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.round(width * pixelRatio);
+                canvas.height = Math.round(height * pixelRatio);
+                context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+                const geometry = currentGeometry();
+                hoopX = geometry.hoopX;
+                hoopY = geometry.hoopY;
+                floorY = geometry.floorY;
+                ballRadius = geometry.radius;
+
+                if (oldWidth && oldHeight && phase === 'flying') {
+                    ball.x *= width / oldWidth;
+                    ball.y *= height / oldHeight;
+                    ball.vx *= width / oldWidth;
+                    ball.vy *= height / oldHeight;
+                } else {
+                    placeBallAtStart();
+                }
+                draw(performance.now());
+            }
+
+            function updateScoreboard() {
+                scoreValue.textContent = String(score);
+                bestValue.textContent = String(bestScore);
+                streakValue.textContent = swishStreak < FIRE_START_STREAK
+                    ? `${swishStreak} / ${FIRE_START_STREAK}`
+                    : `${swishStreak} IN A ROW`;
+                fireBadge.classList.toggle('active', swishStreak >= FIRE_START_STREAK);
+            }
+
+            function announce(message, fire = false) {
+                arenaMessage.textContent = message;
+                arenaMessage.classList.toggle('fire-message', fire);
+                gameAnnouncement.textContent = message;
+            }
+
+            function setReadyMessage() {
+                announce('Press space to start');
+                buttonText.textContent = 'Start shot';
+            }
+
+            function recordHighScore() {
+                if (score <= bestScore) return false;
+                bestScore = score;
+                const saved = saveBestScore();
+                updateScoreboard();
+                return saved;
+            }
+
+            function startShot(statusMessage = 'Bounce! Time your next press') {
+                phase = 'flying';
+                hasReachedBackboard = false;
+                hasHitBackboard = false;
+                ball.vx = (hoopX - ball.x) / FLIGHT_SECONDS;
+                ball.vy = -height * BOUNCE_SCALE;
+                announce(statusMessage);
+                buttonText.textContent = 'Bounce again';
+            }
+
+            function bounce() {
+                if (phase === 'ready') {
+                    startShot();
+                    return;
+                }
+                if (phase !== 'flying') return;
+
+                ball.vy = Math.max(ball.vy - height * BOUNCE_SCALE, -height * 3.1);
+                announce('Bounce!');
+            }
+
+            function finishBasket(isSwish) {
+                let points;
+                let message;
+                if (isSwish) {
+                    swishStreak += 1;
+                    if (swishStreak > FIRE_START_STREAK) {
+                        points = FIRE_POINTS_PER_STREAK * swishStreak;
+                        message = `Swish +${points} · ${swishStreak} in a row!`;
+                    } else {
+                        points = SWISH_POINTS;
+                        message = swishStreak === FIRE_START_STREAK
+                            ? `Swish +${points} · The hoop is on fire!`
+                            : `Swish +${points}`;
+                    }
+                } else {
+                    points = 1;
+                    swishStreak = 0;
+                    message = 'Bucket +1 · Swish streak reset';
+                }
+
+                score += points;
+                recordHighScore();
+                updateScoreboard();
+                placeBallAtStart();
+                startShot(`${message} · New ball launched!`);
+                arenaMessage.classList.toggle('fire-message', swishStreak >= FIRE_START_STREAK);
+            }
+
+            function finishMiss() {
+                if (phase !== 'flying') return;
+
+                const finalScore = score;
+                recordHighScore();
+                score = 0;
+                swishStreak = 0;
+                phase = 'missed';
+                phaseEndsAt = performance.now() + 1500;
+                ball.vx = 0;
+                ball.vy = 0;
+                updateScoreboard();
+                announce(finalScore > 0
+                    ? `Miss! Run over · ${finalScore} points · Press space to restart`
+                    : 'Miss! Press space to try again');
+            }
+
+            function drawCourt() {
+                const sky = context.createLinearGradient(0, 0, 0, height);
+                sky.addColorStop(0, '#182733');
+                sky.addColorStop(0.7, '#17232d');
+                sky.addColorStop(1, '#101820');
+                context.fillStyle = sky;
+                context.fillRect(0, 0, width, height);
+
+                for (let i = 0; i < 3; i += 1) {
+                    const lightX = width * (0.18 + i * 0.32);
+                    const light = context.createRadialGradient(lightX, 0, 3, lightX, height * 0.62, height * 0.72);
+                    light.addColorStop(0, 'rgba(125, 163, 187, 0.105)');
+                    light.addColorStop(1, 'rgba(125, 163, 187, 0)');
+                    context.fillStyle = light;
+                    context.fillRect(0, 0, width, height);
+                }
+
+                const wood = context.createLinearGradient(0, floorY, 0, height);
+                wood.addColorStop(0, '#a35b32');
+                wood.addColorStop(1, '#63351f');
+                context.fillStyle = wood;
+                context.fillRect(0, floorY, width, height - floorY);
+
+                context.save();
+                context.strokeStyle = 'rgba(255, 225, 194, 0.12)';
+                context.lineWidth = 1;
+                for (let x = -width; x < width * 2; x += 74) {
+                    context.beginPath();
+                    context.moveTo(x, floorY);
+                    context.lineTo(x + 24, height);
+                    context.stroke();
+                }
+                for (let y = floorY + 20; y < height; y += 24) {
+                    context.beginPath();
+                    context.moveTo(0, y);
+                    context.lineTo(width, y);
+                    context.stroke();
+                }
+
+                context.strokeStyle = 'rgba(255, 236, 214, 0.43)';
+                context.lineWidth = 2;
+                context.beginPath();
+                context.moveTo(0, floorY);
+                context.lineTo(width, floorY);
+                context.stroke();
+                context.beginPath();
+                context.arc(width * 0.08, floorY, Math.min(width * 0.21, 125), -Math.PI * 0.49, Math.PI * 0.49);
+                context.stroke();
+                context.restore();
+            }
+
+            function drawFlames(now) {
+                if (swishStreak < FIRE_START_STREAK) return;
+
+                context.save();
+                for (let i = 0; i < 7; i += 1) {
+                    const x = hoopX - 40 + i * 13;
+                    const sway = Math.sin(now * 0.012 + i * 1.7) * 5;
+                    const heightOfFlame = 17 + (Math.sin(now * 0.016 + i) + 1) * 8;
+                    context.beginPath();
+                    context.moveTo(x - 7, hoopY + 4);
+                    context.quadraticCurveTo(x - 10 + sway, hoopY - heightOfFlame * 0.55, x + sway, hoopY - heightOfFlame);
+                    context.quadraticCurveTo(x + 5 + sway, hoopY - heightOfFlame * 0.35, x + 7, hoopY + 4);
+                    context.closePath();
+                    context.fillStyle = i % 2 ? '#ff7a30' : '#ffc45c';
+                    context.globalAlpha = 0.8;
+                    context.fill();
+                }
+                context.restore();
+            }
+
+            function drawHoop(now) {
+                const boardX = hoopX + 48;
+                const boardTop = hoopY - 67;
+
+                context.save();
+                context.lineCap = 'round';
+                context.lineJoin = 'round';
+
+                context.strokeStyle = 'rgba(239, 248, 255, 0.87)';
+                context.lineWidth = 5;
+                context.beginPath();
+                context.moveTo(boardX + 12, boardTop);
+                context.lineTo(boardX + 12, boardTop + 87);
+                context.stroke();
+
+                context.strokeStyle = 'rgba(220, 237, 247, 0.38)';
+                context.lineWidth = 2;
+                context.strokeRect(boardX - 17, boardTop + 36, 30, 26);
+
+                context.strokeStyle = 'rgba(236, 244, 248, 0.75)';
+                context.lineWidth = 1.7;
+                for (let i = 0; i <= 5; i += 1) {
+                    const startX = hoopX - 40 + i * 16;
+                    const endX = hoopX - 26 + i * 10;
+                    context.beginPath();
+                    context.moveTo(startX, hoopY + 4);
+                    context.lineTo(endX, hoopY + 49);
+                    context.stroke();
+                }
+                context.beginPath();
+                context.moveTo(hoopX - 31, hoopY + 18);
+                context.lineTo(hoopX + 22, hoopY + 18);
+                context.moveTo(hoopX - 28, hoopY + 33);
+                context.lineTo(hoopX + 18, hoopY + 33);
+                context.stroke();
+
+                drawFlames(now);
+
+                context.strokeStyle = '#ff813b';
+                context.lineWidth = 6;
+                context.beginPath();
+                context.ellipse(hoopX, hoopY, 43, 8, 0, 0, Math.PI * 2);
+                context.stroke();
+                context.restore();
+            }
+
+            function drawBall() {
+                context.save();
+                context.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                context.shadowBlur = 12;
+                context.shadowOffsetY = 6;
+
+                const ballGradient = context.createRadialGradient(
+                    ball.x - ballRadius * 0.35,
+                    ball.y - ballRadius * 0.42,
+                    2,
+                    ball.x,
+                    ball.y,
+                    ballRadius * 1.2
+                );
+                ballGradient.addColorStop(0, '#ffc16a');
+                ballGradient.addColorStop(0.45, '#ef7d2f');
+                ballGradient.addColorStop(1, '#b9471e');
+                context.fillStyle = ballGradient;
+                context.beginPath();
+                context.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2);
+                context.fill();
+
+                context.shadowColor = 'transparent';
+                context.strokeStyle = 'rgba(76, 35, 18, 0.9)';
+                context.lineWidth = Math.max(1.5, ballRadius * 0.1);
+                context.beginPath();
+                context.arc(ball.x, ball.y, ballRadius * 0.99, 0, Math.PI * 2);
+                context.moveTo(ball.x - ballRadius, ball.y);
+                context.quadraticCurveTo(ball.x, ball.y - ballRadius * 0.25, ball.x + ballRadius, ball.y);
+                context.moveTo(ball.x, ball.y - ballRadius);
+                context.bezierCurveTo(ball.x - ballRadius * 0.35, ball.y - ballRadius * 0.25, ball.x - ballRadius * 0.35, ball.y + ballRadius * 0.25, ball.x, ball.y + ballRadius);
+                context.moveTo(ball.x, ball.y - ballRadius);
+                context.bezierCurveTo(ball.x + ballRadius * 0.35, ball.y - ballRadius * 0.25, ball.x + ballRadius * 0.35, ball.y + ballRadius * 0.25, ball.x, ball.y + ballRadius);
+                context.stroke();
+                context.restore();
+            }
+
+            function draw(now) {
+                if (!width || !height) return;
+                drawCourt();
+                drawHoop(now);
+                drawBall();
+            }
+
+            function animate(now) {
+                if (!lastFrameAt) lastFrameAt = now;
+                const delta = Math.min((now - lastFrameAt) / 1000, 0.04);
+                lastFrameAt = now;
+
+                if (phase === 'flying') {
+                    const previousX = ball.x;
+                    const previousY = ball.y;
+                    ball.vy += height * GRAVITY_SCALE * delta;
+                    ball.x += ball.vx * delta;
+                    ball.y += ball.vy * delta;
+
+                    const backboardFaceX = hoopX + 60;
+                    const backboardTop = hoopY - 67;
+                    const backboardBottom = hoopY + 20;
+                    const hitBackboard = ball.vx > 0 &&
+                        previousX + ballRadius <= backboardFaceX &&
+                        ball.x + ballRadius >= backboardFaceX &&
+                        ball.y + ballRadius >= backboardTop &&
+                        ball.y - ballRadius <= backboardBottom;
+
+                    if (hitBackboard) {
+                        ball.x = backboardFaceX - ballRadius;
+                        ball.vx = -Math.abs(ball.vx) * 0.82;
+                        hasReachedBackboard = true;
+                        hasHitBackboard = true;
+                        announce('Bank it off the glass!');
+                    } else if (ball.vx > 0 && ball.x > backboardFaceX + ballRadius) {
+                        hasReachedBackboard = true;
+                    }
+
+                    const crossedHoopFromLeft = ball.vx > 0 && previousX < hoopX && ball.x >= hoopX;
+                    const crossedHoopFromRight = ball.vx < 0 && previousX > hoopX && ball.x <= hoopX;
+                    const droppedThroughRim = ball.vy > 0 &&
+                        previousY < hoopY &&
+                        ball.y >= hoopY &&
+                        ball.x >= hoopX - 43 &&
+                        ball.x <= hoopX + 43;
+                    if (crossedHoopFromLeft || crossedHoopFromRight || droppedThroughRim) {
+                        const verticalDistance = Math.abs(ball.y - hoopY);
+                        const bankedMake = hasHitBackboard && droppedThroughRim;
+                        const makeTolerance = bankedMake ? ballRadius + 32 : ballRadius + 16;
+                        if (bankedMake || (ball.vy > 0 && verticalDistance <= makeTolerance)) {
+                            finishBasket(!hasHitBackboard && verticalDistance <= ballRadius * 0.55);
+                        }
+                    }
+
+                    if (phase === 'flying' && ball.y + ballRadius >= floorY) {
+                        if (hasReachedBackboard) {
+                            finishMiss();
+                        } else {
+                            ball.y = floorY - ballRadius;
+                            ball.vy = -Math.max(height * 0.22, Math.abs(ball.vy) * 0.55);
+                        }
+                    }
+                } else if (phase === 'missed' && now >= phaseEndsAt) {
+                    phase = 'ready';
+                    placeBallAtStart();
+                    setReadyMessage();
+                }
+
+                draw(now);
+                window.requestAnimationFrame(animate);
+            }
+
+            shootButton.addEventListener('click', bounce);
+
+            window.addEventListener('keydown', (event) => {
+                if ((event.code === 'Space' || event.key === ' ') && !event.repeat) {
+                    event.preventDefault();
+                    bounce();
+                }
+            });
+
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(resizeCanvas).observe(arena);
+            } else {
+                window.addEventListener('resize', resizeCanvas);
+            }
+
+            setReadyMessage();
+            updateScoreboard();
+            resizeCanvas();
+            window.requestAnimationFrame(animate);
+        })();
+    </script>
+</body>
+</html>
